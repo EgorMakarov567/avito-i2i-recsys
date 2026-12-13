@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from time import perf_counter
 
-from src.ranking_data import TRAIN_SPLITS, open_ranking_slice
+from src.ranking_data import open_ranking_slice
 from src.ranking_features import SOURCE_FIELDS, build_feature_stats, feature_query, feature_schema
 from src.retrieval_experiments import save_json
 from src.retrieval_profile import profile
@@ -35,20 +35,20 @@ def load_pool_block(con, split: str, bucket: int | None = None, selected: bool =
 
 
 def select_fit_requests(con, split: str):
-    condition = "HAVING count(t.item_id)>0 AND count(t.item_id)<count(*)" if split in TRAIN_SPLITS else "HAVING count(t.item_id)>0"
-    if split in TRAIN_SPLITS:
-        con.execute(f"""
+    if split.startswith("train_"):
+        con.execute("""
             CREATE TEMP TABLE selected_requests AS SELECT p.request_id
             FROM candidate_pool p LEFT JOIN targets t ON p.request_id=t.request_id AND p.candidate_item_id=t.item_id
-            GROUP BY p.request_id {condition}
+            GROUP BY p.request_id HAVING count(t.item_id)>0 AND count(t.item_id)<count(*)
             """)
     else:
         con.execute("CREATE TEMP TABLE selected_requests AS SELECT DISTINCT request_id FROM targets")
 
 
-def prepare_fit(work: Path, split: str, memory: str = "4GB", threads: int = 4, pilot: bool = False):
+def prepare_fit(work: Path, split: str, memory: str = "4GB", threads: int = 4, pilot: bool = False,
+                temporal_source=None):
     started = perf_counter()
-    con, directory, cutoff, resources = open_ranking_slice(work, split, memory, threads, pilot)
+    con, directory, cutoff, resources = open_ranking_slice(work, split, memory, threads, pilot, temporal_source)
     with con:
         implementation = Path(__file__).parent
         key = hashlib.sha256((implementation/"ranking_features.py").read_bytes()+Path(__file__).read_bytes()).hexdigest()[:12]

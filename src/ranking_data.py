@@ -69,8 +69,8 @@ def retrieval_protocol() -> tuple[dict, list[Path], dict]:
     return retrieval,files,protocol
 
 
-def ranking_directory(work, split, pilot=False):
-    path, cutoff, count, sha, inputs = original_split(split)
+def ranking_directory(work, split, pilot=False, temporal_source=None):
+    path, cutoff, count, sha, inputs = temporal_source or original_split(split)
     baseline = load_config(Path("configs/baseline.toml"))
     retrieval,files,protocol = retrieval_protocol()
     fingerprint = [duckdb.__version__, cutoff, str(path.resolve()),count,sha,pilot,baseline,retrieval["config"],
@@ -88,8 +88,11 @@ def ranking_directory(work, split, pilot=False):
     return directory,path,cutoff,count,baseline,retrieval,files,protocol
 
 
-def open_ranking_slice(work: Path, split: str, memory: str = "4GB", threads: int = 4, pilot: bool = False):
-    directory,path,cutoff,count,baseline,retrieval,files,protocol = ranking_directory(work,split,pilot)
+def open_ranking_slice(work: Path, split: str, memory: str = "4GB", threads: int = 4, pilot: bool = False,
+                       temporal_source=None):
+    if temporal_source is not None and not split.startswith("train_"):
+        raise ValueError("An alternate temporal source is allowed only for a new training cutoff")
+    directory,path,cutoff,count,baseline,retrieval,files,protocol = ranking_directory(work,split,pilot,temporal_source)
     directory.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(directory / "rank.duckdb"))
     try:
@@ -125,7 +128,7 @@ def open_ranking_slice(work: Path, split: str, memory: str = "4GB", threads: int
         else:
             _, resources["graph"] = profile(lambda: graph(con, options, retrieval["config"]["index"], cutoff))
             _, resources["cf"] = profile(lambda: cf_index(con, retrieval["config"]["index"]))
-            if split in TRAIN_SPLITS and not pilot:
+            if (split in TRAIN_SPLITS or temporal_source is not None) and not pilot:
                 # Index construction above uses every independently formed historical request.
                 con.execute("""
                     CREATE OR REPLACE TEMP VIEW requests AS SELECT *
