@@ -9,6 +9,7 @@ __pycache__/
 *.parquet
 *.zip
 *.csv
+!/answer_extra.csv
 *.npy
 *.npz
 *.pkl

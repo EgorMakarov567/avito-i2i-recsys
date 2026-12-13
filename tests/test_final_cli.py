@@ -70,3 +70,29 @@ def test_submission_cli_rejects_an_eligible_csv_with_a_different_hash(tmp_path):
     accepted = run_cli(tmp_path, "scripts.check_answer", "answer.csv")
     assert accepted.returncode == 0, accepted.stderr
     assert json.loads(accepted.stdout)["sha256"] == digest
+
+
+def test_extra_csv_requires_every_request_and_keeps_public_predictions(tmp_path):
+    configs = write_fixture(tmp_path)
+    with duckdb.connect() as con:
+        con.execute("""
+            COPY (SELECT * FROM (VALUES ('r_7_1',8,1,-1),('extra',7,1,-1))
+                t(request_id,user_id,anchor_item_id,anchor_view_offset_us)) TO ?
+            """, [str(tmp_path / "data/raw/requests_extra.parquet")])
+    public = b"request_id,item_ids\nr_7_1,2\n"
+    primary = tmp_path / "answer.csv"
+    primary.write_bytes(public)
+    extra = tmp_path / "answer_extra.csv"
+    config = configs / "final.toml"
+    config.write_text(f'[reference]\nextra_requests=2\nanswer_sha256="{hashlib.sha256(public).hexdigest()}"\n', encoding="utf-8")
+    args = ("scripts.export_extra", "--verify-only", "--primary", "answer.csv")
+    for rejected, error in ((public, "Request IDs"),
+                            (b"request_id,item_ids\nr_7_1,3\nextra,3\n", "primary"),
+                            (b"request_id,item_ids\nr_7_1,2\nextra,2\n", "Ineligible")):
+        extra.write_bytes(rejected)
+        result = run_cli(tmp_path, *args)
+        assert result.returncode != 0 and error in result.stderr
+    extra.write_bytes(b"request_id,item_ids\nr_7_1,2\nextra,3\n")
+    result = run_cli(tmp_path, *args)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["requests"] == 2

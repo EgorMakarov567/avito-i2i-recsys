@@ -139,10 +139,10 @@ def write_submission(con: duckdb.DuckDBPyConnection, source: str, path: Path) ->
     return check_submission(con, path)
 
 
-def check_submission(con: duckdb.DuckDBPyConnection, path: Path) -> dict:
-    raw = path.read_bytes()
-    if len(raw) > 5_000_000:
-        raise ValueError("answer.csv exceeds 5 MB")
+def check_submission(con: duckdb.DuckDBPyConnection, path: Path, *, max_bytes: int = 5_000_000) -> dict:
+    size = path.stat().st_size
+    if size > max_bytes:
+        raise ValueError(f"{path.name} exceeds {max_bytes:,} bytes")
     ids, lengths = set(), []
     with path.open(encoding="utf-8", newline="") as file:
         reader = csv.reader(file, strict=True)
@@ -168,7 +168,9 @@ def check_submission(con: duckdb.DuckDBPyConnection, path: Path) -> dict:
     allowed_count = eligible_items(con, "SELECT * FROM submitted").count("*").fetchall()[0][0]
     if allowed_count != sum(lengths):
         raise ValueError("Ineligible recommendations in answer.csv")
+    with path.open("rb") as file:
+        digest = hashlib.file_digest(file, "sha256").hexdigest()
     return {"requests": len(ids), "recommendations": sum(lengths), "min_length": min(lengths, default=0),
             "max_length": max(lengths, default=0), "empty_requests": lengths.count(0),
-            "short_requests": sum(length < 10 for length in lengths), "file_bytes": len(raw),
-            "encoding": "UTF-8", "sha256": hashlib.sha256(raw).hexdigest()}
+            "short_requests": sum(length < 10 for length in lengths), "file_bytes": size,
+            "encoding": "UTF-8", "sha256": digest}

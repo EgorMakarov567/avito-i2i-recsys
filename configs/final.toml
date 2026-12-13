@@ -43,6 +43,7 @@ training_rows = 794460
 training_groups = 2649
 training_positives = 4200
 public_requests = 31038
+extra_requests = 539098
 answer_bytes = 4169146
 answer_sha256 = "cf0dcfc04a865fd5980f91ce719900f414f3be26ab867b662d01ebe7fe69da21"
 model_sha256 = "578ec44a18e0a24379f9e9829f7bb380b4be3024e69501c51b1503c22e3a1e76"
