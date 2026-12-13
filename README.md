@@ -176,6 +176,35 @@ Checkpoint и глубина rerank выбираются по task NDCG@10 с п
 записывает отдельный проверенный `artifacts/ranking/answer.csv`.
 Результаты описаны в [отчете ранжирования](reports/ranking_report.md).
 
+## Аудит и сравнение моделей
+
+Эксперименты используют те же 50 000 validation-запросов и полный набор таргетов. Сравнение NDCG@10
+с рабочим LightGBM использует парный bootstrap по пользователям. Вариант с ALS-признаками показал
+0.17664 против 0.17452 у текущего ранкера. Доверительный интервал прироста включает ноль.
+Лучший вариант ALS для генерации поднял Candidate Recall@300 с 0.46812 до 0.47289. Рабочий ранкер
+и его CSV сохранены. Метрики и вычислительные затраты приведены в [отчете](reports/optimization_report.md).
+
+После воспроизведения baseline, retrieval и supervised ranking выполните команды последовательно.
+Для аудита нужны предыдущие CSV и замороженные артефакты соответствующих срезов. Для диагностики
+отбора публичных запросов положите `requests_extra.parquet` из архива рядом с остальными Parquet.
+В окружении uv без pip используйте `uv pip install --python .venv/Scripts/python.exe -r requirements-optimization.txt`.
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r requirements-optimization.txt
+.venv/Scripts/python.exe -m scripts.optimize_audit
+.venv/Scripts/python.exe -m scripts.optimize_rank
+.venv/Scripts/python.exe -m scripts.optimize_expand
+.venv/Scripts/python.exe -m scripts.optimize_als --pilot-only
+.venv/Scripts/python.exe -m scripts.optimize_als
+.venv/Scripts/python.exe -m scripts.optimize_als_rank
+.venv/Scripts/python.exe -m scripts.optimize_report
+.venv/Scripts/python.exe -m pytest -q
+```
+
+Пилот ALS берет 1/25 покупателей. Полный эксперимент строит разреженную матрицу на последних 168 ч
+до каждого cutoff. Модели и промежуточные файлы сохраняются в `artifacts/optimization/`.
+Замеры и конфигурации экспериментов приведены в [JSON](reports/optimization_summary.json).
+
 ## Применение в проде
 
 Возможный контур: offline-агрегаты и эмбеддинги, поиск внутри группы microcat-region,
