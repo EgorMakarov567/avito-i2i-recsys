@@ -12,7 +12,7 @@ import psutil
 
 from src.collaborative import build_event_index, build_links, build_seeds
 from src.item_cf import build_cf
-from src.retrieval_experiments import run_experiments, save_json
+from src.retrieval_experiments import build_fixed_pool, run_experiments, save_json
 from src.temporal import HOUR_US
 
 
@@ -138,7 +138,16 @@ def main():
     parser.add_argument("--graph-only", action="store_true")
     parser.add_argument("--cf-only", action="store_true")
     parser.add_argument("--sources-only", action="store_true")
+    parser.add_argument("--final-config", type=Path, help="Build only the frozen candidate pool")
     args = parser.parse_args()
+    if args.final_config and (args.pilot or args.graph_only or args.cf_only or args.sources_only):
+        parser.error("--final-config requires complete candidate generation")
+    selection = None
+    if args.final_config:
+        with args.final_config.open("rb") as file:
+            fixed = tomllib.load(file)
+        selection = fixed["retrieval"]
+        args.expected_requests = fixed["reference"]["validation_requests"]
     validation = validation_path(args.validation_db)
     with args.config.open("rb") as file:
         config = tomllib.load(file)
@@ -177,7 +186,8 @@ def main():
                 result["sources"] = build_sources(con, cutoff, config, baseline["baseline"])
                 print(json.dumps(result["sources"]), flush=True)
             if not (args.pilot or args.graph_only or args.cf_only or args.sources_only):
-                result.update(run_experiments(con, work, config, cutoff))
+                result.update(build_fixed_pool(con, work, config, cutoff, selection) if selection is not None
+                              else run_experiments(con, work, config, cutoff))
     finally:
         stop.set()
         thread.join()

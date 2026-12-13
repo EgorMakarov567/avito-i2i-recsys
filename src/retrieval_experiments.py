@@ -147,3 +147,16 @@ def run_experiments(con, work: Path, config: dict, cutoff: int) -> dict:
     return {"config": config, "experiments": results, "best_cf": best_cf, "best_covis": best_covis, "winner": winner,
             "candidate_pool": {**pool, **pool_profile,"mean_length_all":pool["rows"]/total},
             "validation": {"requests":total,"positive_requests":positive_count,"request_ids_sha256":sha}}
+
+
+def build_fixed_pool(con, work: Path, config: dict, cutoff: int, selection: dict) -> dict:
+    method, sources = selection["method"], selection["sources"]
+    total, positive, sha = con.execute("""
+        SELECT count(*), (SELECT count(DISTINCT request_id) FROM targets),
+            sha256(string_agg(request_id, ',' ORDER BY request_id)) FROM requests
+        """).fetchone()
+    pool, resources = profile(lambda: export_pool(con, work, sources, method, config["fusion"], cutoff))
+    return {"config": config, "winner": method,
+            "experiments": {f"combined_{method}": {"sources": sources, "method": method}},
+            "candidate_pool": {**pool, **resources, "mean_length_all": pool["rows"] / total},
+            "validation": {"requests": total, "positive_requests": positive, "request_ids_sha256": sha}}

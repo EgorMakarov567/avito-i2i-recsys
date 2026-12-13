@@ -12,7 +12,7 @@ class TwoFeatureBooster:
         return [1, 1]
 
     def predict(self, matrix, num_threads):
-        return matrix[:, 0] + matrix[:, 1]
+        return 3 * matrix[:, 0] + matrix[:, 1]
 
 
 def test_supplemental_features_preserve_the_model_feature_order(monkeypatch):

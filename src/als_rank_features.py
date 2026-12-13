@@ -47,6 +47,9 @@ def open_frozen_features(work, role):
         for alias,path in (("timeline",source),("frozen",stats_db)):
             escaped = path.resolve().as_posix().replace("'","''")
             con.execute(f"ATTACH '{escaped}' AS {alias} (READ_ONLY)")
+        version = hashlib.sha256(Path(feature_query.__code__.co_filename).read_bytes() + str(cutoff).encode()).hexdigest()
+        if not con.execute("SELECT 1 FROM frozen.main.feature_stats_version WHERE version=?", [version]).fetchall():
+            raise ValueError(f"Stale ranking features for {role}. Run scripts.rank_prepare --split {role}")
         for name in ("requests","catalog","user_events","blocked"):
             con.execute(f"CREATE TEMP VIEW {name} AS SELECT * FROM timeline.main.{name}")
         if role=="submission":
