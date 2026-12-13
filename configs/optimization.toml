@@ -1,0 +1,30 @@
+[catboost]
+loss_function = "YetiRank:mode=NDCG;top=10"
+eval_metric = "NDCG:top=10"
+iterations = 500
+learning_rate = 0.05
+depth = 6
+l2_leaf_reg = 5
+random_seed = 42
+thread_count = 8
+task_type = "CPU"
+allow_writing_files = false
+verbose = false
+
+[experiment]
+catboost_budget_seconds = 320
+checkpoint_every = 25
+bootstrap_draws = 2000
+extra_train_hours = 120
+
+[als]
+event_weights = [1,3,5]
+factors = 32
+iterations = 3
+history_hours = 168
+regularization = 0.1
+alpha = 2.0
+threads = 8
+seed = 42
+pilot_user_modulo = 25
+top_k = 60
