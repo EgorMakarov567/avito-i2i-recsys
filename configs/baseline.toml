@@ -1,0 +1,20 @@
+[temporal]
+cutoff_us = 0
+anchor_hours = 6
+target_hours = 24
+sample_requests = 50000
+seed = 42
+
+[temporal.hours_before_cutoff]
+train_96h = 96
+train_72h = 72
+validation = 48
+local_test = 24
+
+[baseline]
+popularity_weights = [1, 3, 10] # view, favorite, first_text_message
+popularity_half_life_hours = 72
+history_weights = [1, 3] # view, favorite
+history_half_life_hours = 48
+history_location_bonus = 0.1
+rrf_k = 60
