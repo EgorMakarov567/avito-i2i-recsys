@@ -81,7 +81,7 @@ def work_directory(args, validation, settings, cutoff, files):
 
 def graph(con, args, settings, cutoff):
     count = con.execute("SELECT count(*) FROM requests").fetchone()[0]
-    if count != (1200 if args.pilot else 50000):
+    if count != (1200 if args.pilot else getattr(args, "expected_requests", 50000)):
         raise ValueError(f"Unexpected validation request count {count}")
     if con.execute("SELECT count(*) FROM duckdb_tables() WHERE table_name='graph_run'").fetchone()[0]:
         return json.loads(con.execute("SELECT result FROM graph_run").fetchone()[0])
