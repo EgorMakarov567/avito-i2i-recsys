@@ -1,0 +1,19 @@
+[model]
+n_estimators = 500
+learning_rate = 0.05
+num_leaves = 31
+min_child_samples = 100
+lambdarank_truncation_level = 13
+colsample_bytree = 0.8
+reg_lambda = 1.0
+random_state = 42
+deterministic = true
+force_col_wise = true
+n_jobs = 8
+max_bin = 63
+
+[experiment]
+checkpoint_every = 25
+patience_checkpoints = 4
+candidate_depths = [100, 200, 300]
+blend_weights = [0.75, 0.9, 1.0]

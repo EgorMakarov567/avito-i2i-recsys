@@ -1,9 +1,12 @@
 [project]
 name = "avito-i2i-recsys"
 version = "0.1.0"
-description = "Data validation and exploratory analysis for item-to-item recommendations"
-requires-python = ">=3.11"
-dependencies = ["duckdb==2.0.1", "psutil==7.2.2"]
+description = "Candidate retrieval and learning-to-rank for item-to-item recommendations"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb==2.0.1", "psutil==7.2.2", "lightgbm==4.7.0",
+    "numpy==2.5.5", "pyarrow==26.0.1", "scikit-learn==1.10.0",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
