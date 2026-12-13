@@ -205,6 +205,23 @@ Checkpoint и глубина rerank выбираются по task NDCG@10 с п
 до каждого cutoff. Модели и промежуточные файлы сохраняются в `artifacts/optimization/`.
 Замеры и конфигурации экспериментов приведены в [JSON](reports/optimization_summary.json).
 
+## Публичный CSV с ALS-признаками
+
+Для отдельного экспорта варианта с лучшим NDCG на validation используйте готовый ALS-ранкер
+и кеш публичного пула, подготовленный при запуске `scripts.rank_infer --split submission`.
+
+```powershell
+.venv/Scripts/python.exe -m scripts.optimize_blend
+.venv/Scripts/python.exe -m scripts.optimize_als_submit
+.venv/Scripts/python.exe -m scripts.optimize_report
+```
+
+`optimize_blend` проверяет равные веса двух ранкеров на validation. Экспорт использует ранкер
+с ALS-признаками. `optimize_als_submit` обучает факторы только на истории до публичного cutoff,
+затем повторяет предсказания на тех же блоках и валидирует формат и допустимость выдачи.
+Файл с ALS-признаками сохраняется в `artifacts/optimization/als_submission/answer.csv`.
+Файл проверенной рабочей конфигурации доступен в `artifacts/ranking/answer.csv`.
+
 ## Применение в проде
 
 Возможный контур: offline-агрегаты и эмбеддинги, поиск внутри группы microcat-region,

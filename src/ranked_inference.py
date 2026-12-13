@@ -36,33 +36,40 @@ def load_selection(work: Path):
     return frozen,booster,run,result
 
 
-def score_block(con, cutoff: int, booster, settings: dict, repeat: bool):
+def score_block(con, cutoff: int, booster, settings: dict, repeat: bool, supplemental=None):
     used = [name for name,gain in zip(booster.feature_name(),booster.feature_importance()) if gain>0]
     use_model = settings["use_model"]
-    projection = ",".join(f"cast({name} AS FLOAT) AS {name}" for name in used)
+    extra_names, extra_features = supplemental if supplemental is not None else ((),None)
     if not use_model:
-        used,projection = [],""
+        used = []
+    projected = [name for name in used if name not in extra_names]
+    projection = ",".join(f"cast({name} AS FLOAT) AS {name}" for name in projected)
     extra = f",{projection}" if projection else ""
     relation = con.sql(f"""
         SELECT request_id,candidate_item_id,fusion_rank{extra}
         FROM ({feature_query(cutoff)}) WHERE fusion_rank<={int(settings['depth'])}
         ORDER BY request_id,fusion_rank
         """)
-    if relation.columns != ["request_id","candidate_item_id","fusion_rank",*used]:
+    if relation.columns != ["request_id","candidate_item_id","fusion_rank",*projected]:
         raise ValueError("Unexpected inference feature projection")
     requests, items, prior, scores, repeated = [],[],[],[],[]
     duration = 0.0
     expected_names = booster.feature_name()
-    indices = [expected_names.index(name) for name in used]
+    indices = [expected_names.index(name) for name in projected]
+    extra_indices = [expected_names.index(name) for name in extra_names]
     with relation.to_arrow_reader(batch_size=65536) as reader:
         for batch in reader:
-            requests.extend(batch.column(0).to_pylist())
-            items.append(batch.column(1).to_numpy(zero_copy_only=False))
+            batch_requests = batch.column(0).to_pylist()
+            batch_items = batch.column(1).to_numpy(zero_copy_only=False)
+            requests.extend(batch_requests)
+            items.append(batch_items)
             prior.append(batch.column(2).to_numpy(zero_copy_only=False))
             if use_model:
                 matrix = np.zeros((batch.num_rows,len(expected_names)),dtype=np.float32)
                 for column,index in enumerate(indices,3):
                     matrix[:,index] = batch.column(column).to_numpy(zero_copy_only=False)
+                if extra_features is not None:
+                    matrix[:,extra_indices] = extra_features(batch_requests,batch_items)
                 start = perf_counter()
                 scores.append(booster.predict(matrix,num_threads=settings["parameters"]["n_jobs"]))
                 duration += perf_counter()-start

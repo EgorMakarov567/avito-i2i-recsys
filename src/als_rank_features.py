@@ -47,10 +47,12 @@ def open_frozen_features(work, role):
         for alias,path in (("timeline",source),("frozen",stats_db)):
             escaped = path.resolve().as_posix().replace("'","''")
             con.execute(f"ATTACH '{escaped}' AS {alias} (READ_ONLY)")
-        for name in ("requests","catalog","targets","user_events","blocked"):
+        for name in ("requests","catalog","user_events","blocked"):
             con.execute(f"CREATE TEMP VIEW {name} AS SELECT * FROM timeline.main.{name}")
         if role=="submission":
             con.execute("CREATE TEMP VIEW public_requests AS SELECT * FROM timeline.main.public_requests")
+        else:
+            con.execute("CREATE TEMP VIEW targets AS SELECT * FROM timeline.main.targets")
         for name in ("item_stats","buyer_stats","ui_stats","buyer_locations","buyer_groups","request_context"):
             con.execute(f"CREATE TEMP VIEW {name} AS SELECT * FROM frozen.main.{name}")
         if role=="validation":

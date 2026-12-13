@@ -25,6 +25,10 @@ def report(work: Path, reports: Path):
         runs[mode] = row
     for alpha,row in models["ensembles"].items():
         runs[f"Ансамбль, CatBoost {alpha}"] = row
+    blend_path = work / "final_blend_validation.json"
+    if blend_path.is_file():
+        blend = read("final_blend_validation")
+        runs["LightGBM + ALS, среднее позиций"] = {**blend, "model": blend["models"]}
 
     def metric(row):
         return row["metrics"]["positive"]["ndcg_at_10"]
@@ -51,6 +55,9 @@ def report(work: Path, reports: Path):
                "experiments":runs,"selection":artifacts,
                "prior_validation_references":{key: prior["comparison"][key] for key in
                                               ("baseline_ndcg","heuristic_ndcg")}}
+    public = work / "als_submission" / "summary.json"
+    if public.is_file():
+        summary["als_submission"] = json.loads(public.read_text(encoding="utf-8"))
     reports.mkdir(parents=True,exist_ok=True)
     save_json(reports/"optimization_summary.json",summary)
     labels = audit["labels"]
@@ -202,7 +209,17 @@ def report(work: Path, reports: Path):
         "Предыдущие модели, CSV и отчеты сохранены.", "",
     ]
     if chosen=="LightGBM, контроль":
-        lines.append("Для публичного инференса используется уже проверенный `artifacts/ranking/answer.csv`.")
+        lines.append("CSV рабочей конфигурации сохранен в `artifacts/ranking/answer.csv`.")
+    if "als_submission" in summary:
+        submission = summary["als_submission"]
+        lines.extend(["", "## Отдельный публичный CSV", "",
+                      f"Вариант с ALS-признаками экспортирован в `{submission['path']}`. "
+                      f"Проверено {submission['requests']:,} запросов, {submission['recommendations']:,} рекомендаций "
+                      f"и {submission['scored_rows']:,} кандидатов до ранжирования. "
+                      f"Размер {submission['file_bytes']:,} байт, SHA-256 `{submission['sha256']}`.",
+                      f"Факторы обучены на истории до публичного cutoff за "
+                      f"{submission['als_fit']['wall_seconds']:.1f} с. Инференс по готовым факторам "
+                      f"занял {submission['wall_seconds']:.1f} с, включая проверку."])
     (reports/"optimization_report.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     print(f"Best observed: {best_name}; recommended: {chosen}")
 
