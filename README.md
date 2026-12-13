@@ -26,7 +26,7 @@
 
 ## Воспроизводимость
 
-Проверено на Windows 11 и Python 3.14.3. Требуется Python 3.11 или новее.
+Проверено на Windows 11 и Python 3.14.3. Требуется Python 3.12 или новее.
 
 ```powershell
 python -m venv .venv
@@ -144,6 +144,38 @@ Parquet-пулу. В пуле до 300 строк на запрос. Ключ д
 50, 100, 200 и 300. Local test ранее использован для baseline и зарезервирован
 от повторного подбора. Новый пул предназначен для следующего этапа с ранкером.
 
+## Supervised ranking
+
+При наличии temporal cache и validation-пула запустите команды из корня проекта.
+Если артефактов еще нет, получите срезы стандартным запуском baseline и
+постройте validation-пул командой `scripts.retrieve` выше.
+
+```powershell
+.venv/Scripts/python.exe -m scripts.rank_prepare --pilot --split validation
+.venv/Scripts/python.exe -m scripts.rank_prepare
+.venv/Scripts/python.exe -m scripts.rank_train
+.venv/Scripts/python.exe -m scripts.rank_pointwise
+.venv/Scripts/python.exe -m scripts.rank_infer
+.venv/Scripts/python.exe -m scripts.rank_report
+```
+
+Для пула, построенного с другим рабочим каталогом, передайте
+`--retrieval-manifest <путь к summary.json>` в команды ранжирования.
+CLI сверяет состав запросов, версию среза и части validation-пула. Кеши и
+обучающая выборка хранятся под `artifacts/ranking/`.
+
+Пайплайн строит item и user агрегаты по истории до cutoff. Для двух train-срезов
+индексы рассчитываются по всем историческим запросам, а признаки сохраняются
+для групп с позитивами и негативами. Код признаков общий для train и inference.
+Модель LightGBM LambdaRank не получает идентификаторы, split или абсолютный cutoff.
+Checkpoint и глубина rerank выбираются по task NDCG@10 с полными таргетами.
+Замороженный вариант оценивается на всем validation и отдельно на local test.
+
+Файл `artifacts/ranking/training_manifest.json` указывает на модель, параметры
+и упорядоченную схему признаков. Inference обрабатывает запросы блоками и
+записывает отдельный проверенный `artifacts/ranking/answer.csv`.
+Результаты описаны в [отчете ранжирования](reports/ranking_report.md).
+
 ## Применение в проде
 
 Возможный контур: offline-агрегаты и эмбеддинги, поиск внутри группы microcat-region,
@@ -162,6 +194,7 @@ production-компоненты на этапе EDA не реализованы.
 - `src/temporal.py`, `src/eligibility.py`, `src/metrics.py` - срезы, ограничения и метрики.
 - `src/retrieval.py`, `src/experiments.py`, `scripts/baseline.py` - генераторы, сравнение и экспорт.
 - `src/collaborative.py`, `src/item_cf.py`, `src/candidate_*.py`, `scripts/retrieve.py` - коллаборативный поиск и пул кандидатов.
+- `src/ranking_*.py`, `src/rank_learning.py`, `src/ranked_inference.py` - признаки, обучение и ранжирование.
 - `tests/` - синтетические интеграционные проверки.
 - `reports/` - агрегированные результаты без пользовательских строк.
 
