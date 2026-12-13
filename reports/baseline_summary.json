@@ -1,0 +1,279 @@
+{
+  "splits": {
+    "train_96h": {
+      "cutoff_us": -345600000000,
+      "cached": true,
+      "anchor_pairs": 890343,
+      "requests": 50000,
+      "unresolved_requests": 5757,
+      "positive_requests": 2040,
+      "target_pairs": 4638,
+      "unique_target_items": 3124,
+      "prepare_seconds": 0.13185959999100305
+    },
+    "train_72h": {
+      "cutoff_us": -259200000000,
+      "cached": true,
+      "anchor_pairs": 963179,
+      "requests": 50000,
+      "unresolved_requests": 4412,
+      "positive_requests": 2253,
+      "target_pairs": 4990,
+      "unique_target_items": 3340,
+      "prepare_seconds": 0.07868550000421237
+    },
+    "validation": {
+      "cutoff_us": -172800000000,
+      "cached": true,
+      "anchor_pairs": 1035201,
+      "requests": 50000,
+      "unresolved_requests": 3115,
+      "positive_requests": 2177,
+      "target_pairs": 5152,
+      "unique_target_items": 3459,
+      "prepare_seconds": 0.08256309998978395
+    },
+    "local_test": {
+      "cutoff_us": -86400000000,
+      "cached": true,
+      "anchor_pairs": 922687,
+      "requests": 50000,
+      "unresolved_requests": 1459,
+      "positive_requests": 2635,
+      "target_pairs": 7481,
+      "unique_target_items": 4308,
+      "prepare_seconds": 0.07961919999797828
+    }
+  },
+  "settings": {
+    "temporal": {
+      "cutoff_us": 0,
+      "anchor_hours": 6,
+      "target_hours": 24,
+      "sample_requests": 50000,
+      "seed": 42,
+      "hours_before_cutoff": {
+        "train_96h": 96,
+        "train_72h": 72,
+        "validation": 48,
+        "local_test": 24
+      }
+    },
+    "baseline": {
+      "popularity_weights": [
+        1,
+        3,
+        10
+      ],
+      "popularity_half_life_hours": 72,
+      "history_weights": [
+        1,
+        3
+      ],
+      "history_half_life_hours": 48,
+      "history_location_bonus": 0.1,
+      "rrf_k": 60
+    }
+  },
+  "memory_limit": "4GB",
+  "threads": 4,
+  "validation": {
+    "results": {
+      "views": {
+        "ranking_seconds": 11.131868700002087,
+        "requests": 50000,
+        "positive_requests": 2177,
+        "candidate_coverage": 0.9377,
+        "mean_list_length_at_10": 9.377,
+        "all": {
+          "recall_at_100": 0.002738630173030632,
+          "ndcg_at_10": 0.00034852545920789125,
+          "hit_rate_at_10": 0.00104
+        },
+        "positive": {
+          "recall_at_100": 0.06289917714815416,
+          "ndcg_at_10": 0.00800471886099888,
+          "hit_rate_at_10": 0.02388608176389527
+        }
+      },
+      "messages": {
+        "ranking_seconds": 12.150601200002711,
+        "requests": 50000,
+        "positive_requests": 2177,
+        "candidate_coverage": 0.9377,
+        "mean_list_length_at_10": 9.377,
+        "all": {
+          "recall_at_100": 0.003346088566086851,
+          "ndcg_at_10": 0.0004948276104269741,
+          "hit_rate_at_10": 0.00142
+        },
+        "positive": {
+          "recall_at_100": 0.07685090872960154,
+          "ndcg_at_10": 0.011364896886241942,
+          "hit_rate_at_10": 0.032613688562241616
+        }
+      },
+      "weighted": {
+        "ranking_seconds": 12.346076700006961,
+        "requests": 50000,
+        "positive_requests": 2177,
+        "candidate_coverage": 0.9377,
+        "mean_list_length_at_10": 9.377,
+        "all": {
+          "recall_at_100": 0.0029806096283579125,
+          "ndcg_at_10": 0.00042049859492367147,
+          "hit_rate_at_10": 0.00118
+        },
+        "positive": {
+          "recall_at_100": 0.0684568127780871,
+          "ndcg_at_10": 0.009657753673028744,
+          "hit_rate_at_10": 0.027101515847496555
+        }
+      },
+      "recent": {
+        "ranking_seconds": 13.074431699991692,
+        "requests": 50000,
+        "positive_requests": 2177,
+        "candidate_coverage": 0.9377,
+        "mean_list_length_at_10": 9.377,
+        "all": {
+          "recall_at_100": 0.004823406966253937,
+          "ndcg_at_10": 0.0005225082293298798,
+          "hit_rate_at_10": 0.0015
+        },
+        "positive": {
+          "recall_at_100": 0.11078105113123421,
+          "ndcg_at_10": 0.012000648353924663,
+          "hit_rate_at_10": 0.034451079467156635
+        }
+      },
+      "history": {
+        "ranking_seconds": 4.993730800008052,
+        "requests": 50000,
+        "positive_requests": 2177,
+        "candidate_coverage": 0.7302,
+        "mean_list_length_at_10": 4.86346,
+        "all": {
+          "recall_at_100": 0.012104748420693222,
+          "ndcg_at_10": 0.006957141845316272,
+          "hit_rate_at_10": 0.0124
+        },
+        "positive": {
+          "recall_at_100": 0.27801443318082736,
+          "ndcg_at_10": 0.15978736438484778,
+          "hit_rate_at_10": 0.2847955902618282
+        }
+      },
+      "fusion": {
+        "ranking_seconds": 21.79572530000587,
+        "requests": 50000,
+        "positive_requests": 2177,
+        "candidate_coverage": 0.9377,
+        "mean_list_length_at_10": 9.377,
+        "all": {
+          "recall_at_100": 0.013709364756683691,
+          "ndcg_at_10": 0.004537541568774231,
+          "hit_rate_at_10": 0.0103
+        },
+        "positive": {
+          "recall_at_100": 0.3148682764511643,
+          "ndcg_at_10": 0.10421547011424509,
+          "hit_rate_at_10": 0.2365640790078089
+        }
+      },
+      "priority": {
+        "ranking_seconds": 22.28450619999785,
+        "requests": 50000,
+        "positive_requests": 2177,
+        "candidate_coverage": 0.9377,
+        "mean_list_length_at_10": 9.377,
+        "all": {
+          "recall_at_100": 0.013947332271624896,
+          "ndcg_at_10": 0.007015769357051335,
+          "hit_rate_at_10": 0.01258
+        },
+        "positive": {
+          "recall_at_100": 0.3203337682963917,
+          "ndcg_at_10": 0.16113388509534532,
+          "hit_rate_at_10": 0.288929719797887
+        }
+      }
+    },
+    "best_popularity": "recent",
+    "winner": "priority",
+    "popularity_aggregation_seconds": 17.54249290000007
+  },
+  "diagnostics": {
+    "target_pairs": 5152,
+    "already_viewed": 1192,
+    "already_favorited": 462,
+    "no_item_history": 1639,
+    "item_with_1_to_5_events": 718,
+    "history_hit_at_100_requests": 820,
+    "request_groups": {
+      "resolved": 46885,
+      "fewer_than_10": 0,
+      "zero_eligible": 0,
+      "raw_quantiles": [
+        6028,
+        20587,
+        77973,
+        168594,
+        321351,
+        686971
+      ],
+      "eligible_quantiles": [
+        6027,
+        20586,
+        77972,
+        168593,
+        321350,
+        686969
+      ],
+      "max_eligible": 686970
+    }
+  },
+  "local_test": {
+    "ranking_seconds": 55.20956010000373,
+    "requests": 50000,
+    "positive_requests": 2635,
+    "candidate_coverage": 0.97082,
+    "mean_list_length_at_10": 9.7082,
+    "all": {
+      "recall_at_100": 0.016718597164563576,
+      "ndcg_at_10": 0.008340708886414175,
+      "hit_rate_at_10": 0.01522
+    },
+    "positive": {
+      "recall_at_100": 0.31724093291391986,
+      "ndcg_at_10": 0.15826772080482304,
+      "hit_rate_at_10": 0.2888045540796964
+    }
+  },
+  "public_requests": {
+    "six_hour_pairs": 929607,
+    "requests": 31038,
+    "unique_pairs": 31038,
+    "latest_pair_view": 31038,
+    "latest_user_view": 11967,
+    "multiple_pair_views": 3323,
+    "matching_id_pattern": 31038,
+    "unresolved": 0
+  },
+  "submission": {
+    "requests": 31038,
+    "recommendations": 310373,
+    "min_length": 3,
+    "max_length": 10,
+    "empty_requests": 0,
+    "short_requests": 1,
+    "file_bytes": 4155121,
+    "encoding": "UTF-8",
+    "sha256": "b632c2d1bafe13e299bbf424ed1bb3dcbaf2012e8cef86fb06f3eff471aa98cb",
+    "deterministic": true,
+    "cached": true,
+    "seconds": 156.52933530000155
+  },
+  "wall_seconds": 317.91271660001075,
+  "peak_rss_bytes": 4333219840
+}
