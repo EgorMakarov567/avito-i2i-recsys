@@ -105,8 +105,8 @@ def names_for(groups) -> list[str]:
 
 
 def fit_ranker(train: RankingData, validation: RankingData, truth: dict, names: list[str],
-               params: dict, every: int, patience: int):
-    features = list(feature_schema())
+               params: dict, every: int, patience: int, feature_order: list[str] | None = None):
+    features = feature_order if feature_order is not None else list(feature_schema())
     columns = [features.index(name) for name in names]
     group_ids = validation.group_ids
     request_group = validation.requests[np.r_[0,np.cumsum(validation.group[:-1])]]
